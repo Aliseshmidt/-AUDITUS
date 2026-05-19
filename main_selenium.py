@@ -52,8 +52,11 @@ LLM_API_KEY = "sk-oY0qKKWEexuk2SDJHztllQ"
 # LLM_MODEL = "t-tech/T-pro-it-2.0"
 # LLM_NICK = 't_pro'
 
-LLM_MODEL = "qwen/qwen3-vl-30b-a3b-thinking"
-LLM_NICK = 'qwen'
+# LLM_MODEL = "qwen/qwen3-vl-30b-a3b-thinking"
+# LLM_NICK = 'qwen'
+
+LLM_MODEL = 'openai/gpt-oss-120b'
+LLM_NICK = 'gpt'
 
 # Инициализация клиентов
 client = openai.OpenAI(api_key=LLM_API_KEY, base_url="https://api.vsellm.ru/v1")
@@ -271,7 +274,7 @@ def handle_captcha_manually(driver):
 
 def get_alice_response(query: str, max_retries: int = 2) -> str:
     driver = init_driver(headless=False, use_cookies=True)
-    wait = WebDriverWait(driver, 20)
+    wait = WebDriverWait(driver, 30)
 
     for attempt in range(max_retries + 1):
         try:
@@ -419,7 +422,7 @@ def evaluate_chunk(chunk_text: str, chunk_id: int, name_doc: str):
 
     has_requirements = ai_response(filter_prompt, chunk_text)
     print(has_requirements.items())
-
+    resp_ind_1_2, resp_ind_3_4, resp_ind_5_6_7, resp_ind_8, resp_ind_10 = None, None, None, None, None
 
     # Индикаторы Требования и Процедуры (1) (2)
     if has_requirements.get('indicator_1') is True or has_requirements.get('indicator_2') is True:
@@ -534,11 +537,12 @@ def aggregate_results(chunk_results: list) -> dict:
 # ТОЧКА ВХОДА
 # ==========================================
 if __name__ == "__main__":
-    for j in range(1, 7):
+    for j in range(5, 8):
         if j==3:
             continue
         print(datetime.datetime.now())
         print(j)
+        start = datetime.datetime.now()
         doc_id = j
         doc_path = f'data/{doc_id}.pdf'   # замените на свой путь
 
@@ -786,6 +790,8 @@ if __name__ == "__main__":
         # 4. Сохранение результатов
         with open(f"results/report_{doc_id}_{LLM_NICK}.txt", "w", encoding="utf-8") as f:
             f.write(final_text)
+        end = datetime.datetime.now()
+        print(start, "\n", end, f"\nDuration analysis: {end - start}")
     close_driver()
     print('✅ Анализ завершен')
     print(datetime.datetime.now())
